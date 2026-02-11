@@ -1,0 +1,30 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: hotswap-demo
+  rabbitmq:
+    host: rabbitmq
+    port: 5672
+    username: guest
+    password: guest
+  cloud:
+    bus:
+      enabled: true
+
+adapter:
+  primary:
+    url: http://primary-service:8081
+  fallback:
+    url: http://fallback-service:8082
+
+health:
+  check:
+    interval: 5000  # ms between primary health checks
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,bus-refresh,bus-env

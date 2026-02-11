@@ -1,0 +1,72 @@
+services:
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: rabbitmq-diagnostics -q ping
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  primary-service:
+    build:
+      context: .
+      dockerfile: primary-service/Dockerfile
+    ports:
+      - "8081:8081"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  fallback-service:
+    build:
+      context: .
+      dockerfile: fallback-service/Dockerfile
+    ports:
+      - "8082:8082"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  hotswap-demo:
+    build:
+      context: .
+      dockerfile: hotswap-demo/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - ADAPTER_PRIMARY_URL=http://primary-service:8081
+      - ADAPTER_FALLBACK_URL=http://fallback-service:8082
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      primary-service:
+        condition: service_started
+      fallback-service:
+        condition: service_started
+
+  # Second instance to demonstrate cross-instance bus propagation
+  hotswap-demo-2:
+    build:
+      context: .
+      dockerfile: hotswap-demo/Dockerfile
+    ports:
+      - "8083:8080"
+    environment:
+      - SPRING_RABBITMQ_HOST=rabbitmq
+      - ADAPTER_PRIMARY_URL=http://primary-service:8081
+      - ADAPTER_FALLBACK_URL=http://fallback-service:8082
+      - SPRING_APPLICATION_NAME=hotswap-demo-2
+      # Disable demo runner on second instance — it just listens
+      - DEMO_RUNNER_ENABLED=false
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      primary-service:
+        condition: service_started
+      fallback-service:
+        condition: service_started
