@@ -1,5 +1,6 @@
 package be.charleshornick.hotswap.event;
 
+import org.springframework.cloud.bus.event.Destination;
 import org.springframework.cloud.bus.event.RemoteApplicationEvent;
 
 /**
@@ -14,13 +15,13 @@ public class AdapterSwitchEvent extends RemoteApplicationEvent {
 
     private String targetAdapter;
 
-    // Required for deserialization
-    public AdapterSwitchEvent() {
+    protected AdapterSwitchEvent() {
+        super(new Object(), "unknown", () -> "**");
     }
 
     public AdapterSwitchEvent(Object source, String originService, String destinationService,
                                String targetAdapter) {
-        super(source, originService, destinationService);
+        super(source != null ? source : new Object(), originService, () -> destinationService != null ? destinationService : "**");
         this.targetAdapter = targetAdapter;
     }
 
