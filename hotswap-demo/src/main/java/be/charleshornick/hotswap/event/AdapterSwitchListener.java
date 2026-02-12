@@ -13,7 +13,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AdapterSwitchListener {
 
-    private static final Logger log = LoggerFactory.getLogger(AdapterSwitchListener.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AdapterSwitchListener.class);
 
     private final AdapterConfig adapterConfig;
 
@@ -22,9 +22,8 @@ public class AdapterSwitchListener {
     }
 
     @EventListener
-    public void onAdapterSwitch(AdapterSwitchEvent event) {
-        log.warn("EVENT RECEIVED: Switch to '{}' (from origin: {})",
-                event.getTargetAdapter(), event.getOriginService());
+    public void onAdapterSwitch(final AdapterSwitchEvent event) {
+        LOG.warn("EVENT RECEIVED: Switch to '{}' (from origin: {})", event.getTargetAdapter(), event.getOriginService());
         adapterConfig.switchTo(event.getTargetAdapter());
     }
 }

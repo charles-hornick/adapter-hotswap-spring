@@ -19,18 +19,17 @@ import org.springframework.web.client.RestClient;
 @Component
 public class PrimaryHealthChecker {
 
-    private static final Logger log = LoggerFactory.getLogger(PrimaryHealthChecker.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PrimaryHealthChecker.class);
 
     private final AdapterConfig adapterConfig;
     private final ApplicationEventPublisher publisher;
     private final BusProperties busProperties;
     private final RestClient restClient;
 
-    public PrimaryHealthChecker(
-            AdapterConfig adapterConfig,
-            ApplicationEventPublisher publisher,
-            BusProperties busProperties,
-            @Value("${adapter.primary.url:http://primary-service:8081}") String primaryUrl) {
+    public PrimaryHealthChecker(final AdapterConfig adapterConfig,
+                                final ApplicationEventPublisher publisher,
+                                final BusProperties busProperties,
+                                @Value("${adapter.primary.url:http://primary-service:8081}") final String primaryUrl) {
         this.adapterConfig = adapterConfig;
         this.publisher = publisher;
         this.busProperties = busProperties;
@@ -47,13 +46,13 @@ public class PrimaryHealthChecker {
         }
 
         try {
-            String response = restClient.get()
+            final var response = restClient.get()
                     .uri("/health")
                     .retrieve()
                     .body(String.class);
 
             if ("UP".equals(response)) {
-                log.warn("HEALTHCHECK: Primary adapter responding again — broadcasting switch to primary");
+                LOG.warn("HEALTHCHECK: Primary adapter responding again — broadcasting switch to primary");
                 publisher.publishEvent(new AdapterSwitchEvent(
                         this,
                         busProperties.getId(),
@@ -61,8 +60,8 @@ public class PrimaryHealthChecker {
                         "primary"
                 ));
             }
-        } catch (Exception e) {
-            log.debug("HEALTHCHECK: Primary still down — {}", e.getMessage());
+        } catch (final Exception e) {
+            LOG.debug("HEALTHCHECK: Primary still down — {}", e.getMessage());
         }
     }
 }

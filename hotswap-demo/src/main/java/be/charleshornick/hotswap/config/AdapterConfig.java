@@ -17,20 +17,18 @@ import java.util.concurrent.atomic.AtomicReference;
 @Component
 public class AdapterConfig {
 
-    private static final Logger log = LoggerFactory.getLogger(AdapterConfig.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AdapterConfig.class);
 
     private final Map<String, AnimalPort> adapters;
     private final AtomicReference<AnimalPort> activeAdapter;
 
-    public AdapterConfig(
-            @Qualifier("primaryAdapter") AnimalPort primary,
-            @Qualifier("fallbackAdapter") AnimalPort fallback) {
+    public AdapterConfig(@Qualifier("primaryAdapter") final AnimalPort primary, @Qualifier("fallbackAdapter") final AnimalPort fallback) {
         this.adapters = Map.of(
                 "primary", primary,
                 "fallback", fallback
         );
         this.activeAdapter = new AtomicReference<>(primary);
-        log.info("AdapterConfig initialized — active adapter: primary");
+        LOG.info("AdapterConfig initialized — active adapter: primary");
     }
 
     public AnimalPort getActiveAdapter() {
@@ -45,20 +43,19 @@ public class AdapterConfig {
      * Switches the active adapter. Returns true if the switch actually happened
      * (i.e., the target was different from current).
      */
-    public boolean switchTo(String adapterName) {
-        AnimalPort target = adapters.get(adapterName);
+    public void switchTo(String adapterName) {
+        final var target = adapters.get(adapterName);
         if (target == null) {
-            log.warn("Unknown adapter name: {}", adapterName);
-            return false;
+            LOG.warn("Unknown adapter name: {}", adapterName);
+            return;
         }
 
-        AnimalPort previous = activeAdapter.getAndSet(target);
+        final var previous = activeAdapter.getAndSet(target);
         if (previous.name().equals(adapterName)) {
-            log.debug("Adapter already set to '{}', no switch needed", adapterName);
-            return false;
+            LOG.debug("Adapter already set to '{}', no switch needed", adapterName);
+            return;
         }
 
-        log.warn("EVENT: Switching adapter from '{}' to '{}'", previous.name(), adapterName);
-        return true;
+        LOG.warn("EVENT: Switching adapter from '{}' to '{}'", previous.name(), adapterName);
     }
 }

@@ -15,17 +15,17 @@ import java.util.concurrent.*;
 
 /**
  * Domain service that fetches an animal name via the currently active adapter.
- *
+ * <p>
  * Uses Resilience4j TimeLimiter to detect timeouts.
  * On timeout: broadcasts an AdapterSwitchEvent via Spring Cloud Bus,
  * causing ALL instances to switch to fallback BEFORE they hit the same timeout.
- *
+ * <p>
  * This is the key innovation: proactive, cluster-wide adapter switching.
  */
 @Service
 public class AnimalService {
 
-    private static final Logger log = LoggerFactory.getLogger(AnimalService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AnimalService.class);
 
     private final AdapterConfig adapterConfig;
     private final ApplicationEventPublisher publisher;
@@ -33,10 +33,9 @@ public class AnimalService {
     private final TimeLimiter timeLimiter;
     private final ExecutorService executor;
 
-    public AnimalService(
-            AdapterConfig adapterConfig,
-            ApplicationEventPublisher publisher,
-            BusProperties busProperties) {
+    public AnimalService(final AdapterConfig adapterConfig,
+                         final ApplicationEventPublisher publisher,
+                         final BusProperties busProperties) {
         this.adapterConfig = adapterConfig;
         this.publisher = publisher;
         this.busProperties = busProperties;
@@ -52,19 +51,18 @@ public class AnimalService {
     }
 
     public String getAnimal() {
-        var activeAdapter = adapterConfig.getActiveAdapter();
+        final var activeAdapter = adapterConfig.getActiveAdapter();
 
         try {
             // Wrap the adapter call with a time limiter
-            Callable<String> adapterCall = () -> activeAdapter.getAnimal();
-            Future<String> future = executor.submit(adapterCall);
+            final var future = executor.submit(activeAdapter::getAnimal);
 
-            String result = timeLimiter.executeFutureSupplier(() -> future);
-            log.info("Response: {}", result);
+            final var result = timeLimiter.executeFutureSupplier(() -> future);
+            LOG.info("Response: {}", result);
             return result;
 
-        } catch (Exception e) {
-            log.error("EVENT: Primary adapter timeout — broadcasting switch to fallback");
+        } catch (final Exception e) {
+            LOG.error("EVENT: Primary adapter timeout — broadcasting switch to fallback");
 
             // Broadcast to ALL instances via Spring Cloud Bus
             publisher.publishEvent(new AdapterSwitchEvent(
@@ -76,11 +74,11 @@ public class AnimalService {
 
             // Immediate local fallback for this request
             try {
-                String fallbackResult = adapterConfig.getActiveAdapter().getAnimal();
-                log.info("Response (after switch): {}", fallbackResult);
+                final var fallbackResult = adapterConfig.getActiveAdapter().getAnimal();
+                LOG.info("Response (after switch): {}", fallbackResult);
                 return fallbackResult;
             } catch (Exception fallbackEx) {
-                log.error("Fallback adapter also failed", fallbackEx);
+                LOG.error("Fallback adapter also failed", fallbackEx);
                 return "ERROR: All adapters failed";
             }
         }

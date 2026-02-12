@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HotswapDemoApplication {
 
-    private static final Logger log = LoggerFactory.getLogger(HotswapDemoApplication.class);
+    private static final Logger LOG = LoggerFactory.getLogger(HotswapDemoApplication.class);
 
     private final AnimalService animalService;
     private final AdapterConfig adapterConfig;
@@ -45,28 +45,26 @@ public class HotswapDemoApplication {
     @Bean
     @ConditionalOnProperty(name = "demo.runner.enabled", havingValue = "true", matchIfMissing = true)
     CommandLineRunner demoRunner(AnimalService animalService) {
-        return args -> {
-            Thread.ofVirtual().name("demo-runner").start(() -> {
+        return _ -> Thread.ofVirtual().name("demo-runner").start(() -> {
                 // Wait for services to be ready
                 sleep(5000);
-                log.info("=== HOTSWAP DEMO STARTED ===");
-                log.info("Calling /animal every 2 seconds...");
-                log.info("Watch for adapter switches in the logs.\n");
+                LOG.info("=== HOTSWAP DEMO STARTED ===");
+                LOG.info("Calling /animal every 2 seconds...");
+                LOG.info("Watch for adapter switches in the logs.\n");
 
                 for (int i = 1; i <= 30; i++) {
-                    log.info("--- Call #{} (active: {}) ---", i, adapterConfig.getActiveAdapterName());
+                    LOG.info("--- Call #{} (active: {}) ---", i, adapterConfig.getActiveAdapterName());
                     try {
                         String result = animalService.getAnimal();
-                        log.info(">>> Result: {}\n", result);
+                        LOG.info(">>> Result: {}\n", result);
                     } catch (Exception e) {
-                        log.error(">>> Error: {}\n", e.getMessage());
+                        LOG.error(">>> Error: {}\n", e.getMessage());
                     }
                     sleep(2000);
                 }
 
-                log.info("=== DEMO COMPLETE ===");
+                LOG.info("=== DEMO COMPLETE ===");
             });
-        };
     }
 
     private static void sleep(long ms) {
@@ -77,7 +75,7 @@ public class HotswapDemoApplication {
         }
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(HotswapDemoApplication.class, args);
     }
 }

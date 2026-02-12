@@ -9,12 +9,11 @@ import org.springframework.web.client.RestClient;
 @Component("fallbackAdapter")
 public class FallbackAnimalAdapter implements AnimalPort {
 
-    private static final Logger log = LoggerFactory.getLogger(FallbackAnimalAdapter.class);
+    private static final Logger LOG = LoggerFactory.getLogger(FallbackAnimalAdapter.class);
 
     private final RestClient restClient;
 
-    public FallbackAnimalAdapter(
-            @Value("${adapter.fallback.url:http://fallback-service:8082}") String baseUrl) {
+    public FallbackAnimalAdapter(@Value("${adapter.fallback.url:http://fallback-service:8082}") final String baseUrl) {
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();
@@ -22,7 +21,7 @@ public class FallbackAnimalAdapter implements AnimalPort {
 
     @Override
     public String getAnimal() {
-        log.info("Calling fallback adapter at fallback-service");
+        LOG.info("Calling fallback adapter at fallback-service");
         return restClient.get()
                 .uri("/animal")
                 .retrieve()

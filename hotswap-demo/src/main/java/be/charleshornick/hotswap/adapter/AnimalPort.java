@@ -5,8 +5,6 @@ package be.charleshornick.hotswap.adapter;
  * Adapters implement this to call different upstream services.
  */
 public interface AnimalPort {
-
     String getAnimal();
-
     String name();
 }
