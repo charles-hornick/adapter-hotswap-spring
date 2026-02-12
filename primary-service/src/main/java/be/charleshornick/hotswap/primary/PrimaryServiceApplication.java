@@ -25,6 +25,7 @@ public class PrimaryServiceApplication {
         // Fail on calls 5-7, 15-17, 25-27, etc. (burst failures)
         if (count % 10 >= 5 && count % 10 <= 7) {
             System.out.println("[PRIMARY] Call #" + count + " — simulating timeout (10s sleep)");
+            counter.set((count / 10 + 1) * 10);
             Thread.sleep(10_000);
         }
 
@@ -37,7 +38,7 @@ public class PrimaryServiceApplication {
         return "UP";
     }
 
-    public static void main(String[] args) {
+    static void main(String[] args) {
         SpringApplication.run(PrimaryServiceApplication.class, args);
     }
 }
